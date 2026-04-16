@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	data-th-replace="~{layouts/layout :: layout-filmotheque( 
+					titrePage=~{:: title},
+					contenuPage=~{:: main},
+					ressourcesSupp=~{:: #ressources-css})}">
+
+<head>
+<!-- Films comme titre de page -->
+<title data-th-text="#{view-membres.title}"></title>
+<!-- Ajout de CSS tp-table.css -->
+<th:block id="ressources-css">
+	<link rel="stylesheet" data-th-href="@{/css/tp-table.css}">
+</th:block>
+
+</head>
+<body>
+	<main>
+		<h1 data-th-text="#{view-films.h1}"></h1>
+		<table>
+			<!-- build html table based on users -->
+			<thead>
+				<tr>
+					<th data-th-text="#{view-membres.th.membre}"></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr data-th-each="membre : ${membres}">
+					<td data-th-text="${membre.nom}"></td>
+					<td data-th-text="${membre.prenom}"></td>
+					<td data-th-text="${membre.email}"></td>
+				</tr>
+			</tbody>
+		</table>
+	</main>
+
+</body>
+</html>

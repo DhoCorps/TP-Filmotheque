@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	data-th-replace="~{layouts/layout :: layout-filmotheque( 
+					titrePage=~{:: title},
+					contenuPage=~{:: main},
+					ressourcesSupp=~{:: #ressources-css})}">
+
+<head>
+<!-- Films comme titre de page -->
+<title data-th-text="#{view-films.title}"></title>
+<!-- Ajout de CSS tp-table.css -->
+<th:block id="ressources-css">
+	<link rel="stylesheet" data-th-href="@{/css/tp-table.css}">
+</th:block>
+
+</head>
+<body>
+	<main>
+		<h1 data-th-text="#{view-films.h1}"></h1>
+		<table>
+			<!-- build html table based on users -->
+			<thead>
+				<tr>
+					<th data-th-text="#{view-genres-th-genre.list}"></th>
+					<th data-th-text="#{view-genres-th-genre.action}"></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr data-th-each="genre : ${genres}">
+					<td data-th-text="${genre.titre}"></td>
+					<td th:if="${membreEnSession.admin}">
+						<a th:href="@{/genres/modifier(id=${genre.id})}"
+			  			class="btn-action"
+			   			data-th-text="#{frag-genre-form.modifier}"></a>
+			   			
+			   			<a th:href="@{/genres/supprimer(id=*{genre.id})}" 
+						   class="btn-danger" 
+						   style="background-color: red; padding: 10px; color: white; text-decoration: none; border-radius: 5px; margin-left: 10px;"
+						   onclick="return confirm('Voulez-vous vraiment supprimer ce genre ?');"
+						   data-th-text="#{frag-genre-form.supprimer}"></a>
+			   		</td> 	
+				</tr>
+			</tbody>
+		</table>
+	</main>
+
+</body>
+</html>

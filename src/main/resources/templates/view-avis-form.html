@@ -1,0 +1,47 @@
+<html xmlns:th="http://www.thymeleaf.org"
+	data-th-replace="~{layouts/layout :: layout-filmotheque( 
+				titrePage=~{:: title},
+				contenuPage=~{:: main},
+				ressourcesSupp=~{:: #ressources-css})}">
+<head>
+	<title data-th-text="#{view-avis-form.title}"></title>
+	<th:block id="ressources-css">
+		<link rel="stylesheet" data-th-href="@{/css/tp-form.css}">
+		<link rel="stylesheet" data-th-href="@{/css/tp-error.css}">
+	</th:block>
+</head>
+<body>
+	<main>
+	
+		<form data-th-action="@{/avis/creer(idFilm=${idFilm})}" 
+			method="post"
+			data-th-object="${avis}">
+			
+			<h1 data-th-text="#{view-avis-form.h1} + ' ' + ${titreFilm}"></h1>
+			
+			<div data-th-if="${#fields.hasGlobalErrors()}">
+				<p class="cards" style="color: red; font-weight: bold;" 
+				   data-th-each="err : ${#fields.globalErrors()}" 
+				   data-th-text="${err}">
+				</p>
+			</div>
+
+			<ul class="flex-outer">
+				<li>
+					<label for="inputNote" data-th-text="#{view-avis-form.note}"></label> 
+					<input type="number" min="0" max="5" id="inputNote" data-th-field="*{note}" required />
+					<span style="color: red;" data-th-if="${#fields.hasErrors('note')}" data-th-errors="*{note}"></span>
+				</li>
+				<li>
+					<label for="taComment" data-th-text="#{view-avis-form.commentaire}"></label> 
+					<textarea id="taComment" data-th-field="*{commentaire}" rows="3" required maxlength="250"></textarea>
+					<span style="color: red;" data-th-if="${#fields.hasErrors('commentaire')}" data-th-errors="*{commentaire}"></span>
+				</li>
+				<li>
+					<button type="submit" data-th-text="#{view-avis-form.enregistrer}"></button>
+				</li>
+			</ul>
+		</form>
+	</main>
+</body>
+</html>

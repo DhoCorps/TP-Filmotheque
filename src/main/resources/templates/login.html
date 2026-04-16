@@ -1,0 +1,54 @@
+<!-- Mise en place du layout -->
+<!-- Accueil comme titre de page -->
+<!-- la balise main définit par la classe de CSS 'center-main' comme paramètre contenuPage -->
+<html xmlns:th="http://www.thymeleaf.org"
+	data-th-replace="~{layouts/layout :: layout-filmotheque( 
+					titrePage=~{:: title},
+					contenuPage=~{:: main},
+					ressourcesSupp=~{})}">
+
+<head>
+<!-- Accueil comme titre de page -->
+<title data-th-text="#{index.title}"></title>
+</head>
+<body>
+	<main>
+		<div th:if="${loginError}" class="alert alert-danger cards">
+    <		p th:text="#{login.error}"></p>
+		</div>
+	    <div class="login-container">
+	        <h2 th:text="#{login.header}"></h2>
+	
+	        <div th:if="${param.error}" class="alert alert-danger cards">
+	            <p th:text="#{login.error}"></p>
+	        </div>
+	        <div th:if="${param.logout}" class="alert alert-success">
+	            <p th:text="#{login.logout}"></p>
+	        </div>
+	
+	        <form th:action="@{/login}" method="POST">
+	            
+	            <div class="form-group">
+	                <label for="username" th:text="#{login.pseudo}"></label>
+	                <input type="text" id="username" name="username" required autofocus th:placeholder="#{login.pseudo.placeholder}" />
+	            </div>
+	
+	            <div class="form-group">
+	                <label for="password" th:text="#{login.password}"></label>
+	                <input type="password" id="password" name="password" required autocomplete="off" th:placeholder="#{login.password.placeholder}" />
+	            </div>
+	
+	            <div class="form-actions">
+	                <button type="submit" class="btn-submit" th:text="#{login.submit}"></button>
+	            </div>
+	
+	        </form>  
+	        		<p>
+	        		<span th:text="#{inscriptionMembre.submit}"></span> 
+	        	    	<a th:href="@{/membre/creer}"  th:text="#{newMembre.a}"></a>
+	            	</p>
+	  
+	    </div>
+	</main>
+</body>
+</html>

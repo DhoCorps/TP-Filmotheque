@@ -1,0 +1,34 @@
+<header xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	data-th-fragment="frag-entete">
+	<section id="nav-title">
+		<h1>
+			<a href="/"><img data-th-src="@{/images/logoFilmotheque.png}"><span
+				data-th-text="#{nom-application}"></span></a>
+		</h1>
+		<div>
+			<a href="/?language=fr"><img alt="Français"
+				src="/images/French.webp"></a> <a href="/?language=en"><img
+				alt="English" src="/images/English.webp"></a>
+		</div>
+	</section>
+	<nav>
+		<ul>
+			<li>Bienvenue, <span sec:authentication="name">Invité</span> !</li>
+			<li><a href="/films" data-th-text="#{frag-entete.a.films}"></a></li>
+			<!-- Le lien n'est visible que si un membre est présent -->
+			<!-- ET que le membre est un administrateur -->
+			
+			<li data-th-if="${#authorization.expression('hasRole(''ADMIN'')')}">
+				<a href="/films/creer" data-th-text="#{frag-entete.a.films.creer}"></a>
+				<a href="/genres/creer" data-th-text="#{frag-entete.a.genre.creer}"></a>
+			</li>
+			
+			<li sec:authorize="isAuthenticated()">
+			    <a data-th-href="@{/membres/detail(id=${membreEnSession.id})}" data-th-text="#{frag-entete.membre.profil}"></a>			    
+			    <a data-th-href="@{/logout}" data-th-text="#{frag-entete.a.deconnexion}"></a>
+			</li>	
+			
+	</ul>
+	</nav>
+</header>
