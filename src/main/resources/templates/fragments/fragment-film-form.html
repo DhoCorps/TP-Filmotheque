@@ -12,47 +12,38 @@
 	
 	<ul class="flex-outer">
 		<li>
-			<label for="inputGenre" data-th-text="#{frag-film-form.genre}"> </label> 
-			<th:block data-th-if="${!#strings.isEmpty(action)}">
-				<select id="inputGenre" data-th-field="*{genre}">
+			<label for="inputGenre" data-th-text="#{frag-film-form.genre}"> </label>
+			<th:block data-th-if="${(membreEnSession?.admin)}">
+				<select id="inputGenre" data-th-field="*{genre}" data-th-disabled="${!(membreEnSession?.admin)}">
 					<option data-th-each="genre : ${genresEnSession}"
 						data-th-text="${genre.titre}" data-th-value="${genre.id}"></option>
 				</select>
 				<div data-th-replace="~{fragments/errors/fragment-error :: frag-error('genre')}"></div>
 			</th:block> 
-			<th:block data-th-if="${#strings.isEmpty(action)}">
-				<input type="text" id="inputGenre" disabled="disabled" data-th-field="*{genre.titre}" />
-			</th:block>
 		</li>
 
 		<li>
 			<label for="inputYear" data-th-text="#{frag-film-form.annee}"></label> 
-			<input type="number" id="inputYear" th:disabled="${#strings.isEmpty(action)}"
+			<input type="number" id="inputYear" th:disabled="${!(membreEnSession?.admin)}"
 				data-th-field="*{annee}" min="1900" max="2100" required />
 		</li>
 
 		<li>
 			<label for="inputTitle" data-th-text="#{frag-film-form.titre}"> </label> 
-			<input type="text" id="inputTitle" th:disabled="${#strings.isEmpty(action)}"
+			<input type="text" id="inputTitle" th:disabled="${!(membreEnSession?.admin)}"
 					data-th-field="*{titre}" required />
 		</li>
 
 		<li>
 			<label for="inputDirector" data-th-text="#{frag-film-form.realisateur}"> </label> 
-			<th:block data-th-if="${!#strings.isEmpty(action)}">
-				<select id="inputDirector" data-th-field="*{realisateur}">
+				<select id="inputDirector" data-th-field="*{realisateur}" th:disabled="${!(membreEnSession?.admin)}">
 					<th:block data-th-replace="~{fragments/fragment-participants-form :: frag-participants-form}"></th:block>
 				</select>
-			</th:block> 
-			<th:block data-th-if="${#strings.isEmpty(action)}">
-				<input type="text" id="inputDirector" disabled="disabled"
-					th:value="${film.realisateur.prenom} + ' ' + ${film.realisateur.nom}" />
-			</th:block>
 		</li>
 
 		<li>
 			<label for="inputDuration" data-th-text="#{frag-film-form.duree}"></label> 
-			<input type="number" id="inputDuration" th:disabled="${#strings.isEmpty(action)}"
+			<input type="number" id="inputDuration" th:disabled="${!(membreEnSession?.admin)}"
 				data-th-field="*{duree}" min="1" />
 		</li>
 
@@ -64,7 +55,7 @@
 				</select>
 			</th:block> 
 			<th:block data-th-if="${#strings.isEmpty(action) && not #lists.isEmpty(film.acteurs)}">
-				<select id="selectActors" disabled="disabled" multiple="multiple">
+				<select id="selectActors" th:disabled="${!(membreEnSession?.admin)}" multiple="multiple">
 					<option data-th-each="item : ${film.acteurs}"
 						data-th-text="'- ' + ${item.prenom} + ' ' + ${item.nom}"></option>
 				</select>
@@ -73,24 +64,31 @@
 
 		<li>
 			<label for="taSynopsis" data-th-text="#{frag-film-form.synopsis}"> </label> 
-			<textarea id="taSynopsis" th:disabled="${#strings.isEmpty(action)}" 
+			<textarea id="taSynopsis" th:disabled="${!(membreEnSession?.admin)}" 
 					data-th-field="*{synopsis}" rows="3" maxlength="250"></textarea>
 		</li>
+		<th:block data-th-if="${#strings.isEmpty(action) && not #lists.isEmpty(film.avis)}">
+			<li data-th-replace="~{fragments/fragment-avis :: frag-avis}"></li>
+		</th:block>
 
 		<li th:if="${membreEnSession?.admin}">
-			<button type="submit" th:if="${!#strings.isEmpty(action)}" 
-			        data-th-text="#{frag-film-form.enregistrer}"></button>
-			
-			<a th:if="${#strings.isEmpty(action)}" 
-			   th:href="@{/films/detail(id=${film.id})}" 
-			   class="btn-action" style="background-color: orange; padding: 10px; color: white; text-decoration: none; border-radius: 5px;"
-			   data-th-text="#{frag-film-form.modifier}"></a>
-
-			<a th:href="@{/films/supprimer(id=*{id})}" 
+			<button type="submit"
+			th:if="${film.id < 1}"  
+			        data-th-text="#{frag-film-form.enregistrer}">
+			</button>
+			        
+			<button type="submit"
+		     	th:formaction="@{/films/modifier(id=${film.id})}" 
+			    class="btn-action" style="background-color: orange; padding: 10px; color: white; text-decoration: none; border-radius: 5px;"
+			    data-th-text="#{frag-film-form.modifier}">
+			</button>
+			<a th:if="*{id != null && id > 0}"
+			   th:href="@{/films/supprimer(id=*{id})}" 
 			   class="btn-danger" 
 			   style="background-color: red; padding: 10px; color: white; text-decoration: none; border-radius: 5px; margin-left: 10px;"
 			   onclick="return confirm('Voulez-vous vraiment supprimer ce film ?');"
-			   data-th-text="#{frag-film-form.supprimer}"></a>
+			   data-th-text="#{frag-film-form.supprimer}">
+			</a>
 		</li>
 	</ul>
 </form>

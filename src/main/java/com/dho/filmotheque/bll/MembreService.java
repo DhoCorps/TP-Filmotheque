@@ -2,16 +2,19 @@ package com.dho.filmotheque.bll;
 
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+
 import com.dho.filmotheque.bo.Membre;
 import com.dho.filmotheque.exceptions.BusinessException;
 
+@Service
 public interface MembreService {
 	
 	void creerMembre(Membre membre) throws BusinessException;
 	
 	Membre consulterMembreId(long id);
 
-    Membre ConsulterMembreEmail(String email);
+    Membre consulterMembreEmail(String email);
     
     List<Membre> consulterMembres();
 

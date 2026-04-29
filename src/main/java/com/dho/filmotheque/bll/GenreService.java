@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import com.dho.filmotheque.bo.Genre;
 import com.dho.filmotheque.exceptions.BusinessException;
 
+
 @Service
 public interface GenreService {
 
@@ -21,4 +22,5 @@ public interface GenreService {
 	void modifierGenre(Genre genre) throws BusinessException;
 	
 	void supprimerGenre(long id) throws BusinessException;
+
 }

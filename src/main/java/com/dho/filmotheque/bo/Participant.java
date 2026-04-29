@@ -25,9 +25,12 @@ public class Participant extends Personne implements Serializable{
 	private long id;
 	private String nom;
 	private String prenom;
+	private String biographie;
 	
-	public Participant(String nom, String prenom) {
+	public Participant(String nom, String prenom, String biographie) {
 		super(nom, prenom);
+		
+		this.biographie = biographie;
 	}
 	
 }

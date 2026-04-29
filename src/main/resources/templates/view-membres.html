@@ -16,12 +16,15 @@
 </head>
 <body>
 	<main>
-		<h1 data-th-text="#{view-films.h1}"></h1>
+		<h1 data-th-text="#{view-membres.h1}"></h1>
 		<table>
 			<!-- build html table based on users -->
 			<thead>
 				<tr>
-					<th data-th-text="#{view-membres.th.membre}"></th>
+					<th data-th-text="#{view-membres.th.nom}"></th>
+					<th data-th-text="#{view-membres.th.prenom}"></th>
+					<th data-th-text="#{view-membres.th.email}"></th>
+					<th data-th-text="Action"></th>
 				</tr>
 			</thead>
 			<tbody>
@@ -29,6 +32,17 @@
 					<td data-th-text="${membre.nom}"></td>
 					<td data-th-text="${membre.prenom}"></td>
 					<td data-th-text="${membre.email}"></td>
+					<td>
+					<a th:href="@{/membres/detail(id=${membre.id})}" data-th-text="#{view-membre.th.actions.detail}"></a>
+					
+					<a data-th-if="(${membreEnSession.admin})"
+						   th:href="@{/membres/supprimer(id=*{membre.id})}" 
+						   class="btn-danger" 
+						   style="background-color: red; padding: 10px; color: white; text-decoration: none; border-radius: 5px; margin-left: 10px;"
+						   onclick="return confirm('Voulez-vous vraiment supprimer ce Membre ?');"
+						   data-th-text="#{frag-membre-form.supprimer}"></a>
+					
+					</td>
 				</tr>
 			</tbody>
 		</table>

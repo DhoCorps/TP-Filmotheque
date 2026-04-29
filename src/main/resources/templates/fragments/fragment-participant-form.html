@@ -1,0 +1,68 @@
+<form xmlns:th="http://www.thymeleaf.org"
+	data-th-fragment="frag-participant-form(titreForm, action)"  data-th-action="@{${action}}" method="post" data-th-object="${participant}">
+	
+	<h1 data-th-text="${titreForm}"></h1>
+	
+	<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+	<input type="hidden" data-th-field="*{id}" />
+
+	<th:block data-th-if="${!#strings.isEmpty(action)}">
+		<div data-th-replace="~{fragments/errors/fragment-errors :: frag-errors}"></div>
+	</th:block>
+	
+	<ul class="flex-outer">
+        <li>
+            <label for="inputNom" data-th-text="#{frag-participant-form.nom}"></label>         
+            <input type="text" id="inputNom" 
+                   data-th-disabled="${#strings.isEmpty(action) || membreEnSession == null || !membreEnSession.admin}" 
+                   data-th-field="*{nom}" required />
+            <p th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}" class="error-text"></p>
+        </li>
+        
+        <li>
+            <label for="inputPrenom" data-th-text="#{frag-participant-form.prenom}"></label> 
+            <input type="text" id="inputPrenom" 
+                   data-th-disabled="${#strings.isEmpty(action) || membreEnSession == null || !membreEnSession.admin}"
+                   data-th-field="*{prenom}" required /> 
+        </li>
+        <li>
+            <label for="inputBiographie" data-th-text="#{frag-participant-form.biographie}"></label> 
+            <textarea id="inputBiographie" 
+                   data-th-disabled="${#strings.isEmpty(action) || membreEnSession == null || !membreEnSession.admin}"
+                   data-th-field="*{biographie}">
+            </textarea>
+            <p th:if="${#fields.hasErrors('biographie')}" th:errors="*{biographie}" class="error-text"></p>
+        </li>
+        
+        <li class="form-actions" data-th-if="${!#strings.isEmpty(action) && participant != null}">
+            <button type="submit" 
+                th:formaction="@{/participants/modifier(id=${participant.id})}"
+                th:if="${membreEnSession != null && membreEnSession.admin && participant.id > 0}"
+            	data-th-text="#{frag-participant-form.maj.identite}">
+        	</button>               
+            <p th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}" class="error-text"></p>
+        </li>
+        
+        <li class="form-actions" data-th-if="${!#strings.isEmpty(action)}">
+            <button type="submit" 
+            	 th:if="${membreEnSession != null && membreEnSession.admin && participant.id < 1}"
+                th:formaction="@{/participants/creer}"
+            	data-th-text="#{frag-participant-form.creer.identite}">
+        	</button>               
+        </li>
+         
+        <li class="form-actions" data-th-if="${!#strings.isEmpty(action)}">
+         	<a th:if="${membreEnSession != null && membreEnSession.admin && participant.id > 0}"
+               th:href="@{/participants/supprimer(id=*{id})}" 
+               class="btn-delete"
+               onclick="return confirm('Es-tu sûr de vouloir supprimer ce Participant définitivement ?');"
+               style="background-color: #ff4444; color: white; padding: 10px; text-decoration: none; border-radius: 4px; margin-left: 10px;"
+               data-th-text="#{frag-participant-form.supprimer}">
+            </a>
+        </li>
+    </ul>
+</form>
+
+<div data-th-if="${businessError}" class="alert alert-danger" style="color: red; padding: 10px; border: 1px solid red; margin-bottom: 10px;">
+    <p data-th-text="${businessError}"></p>
+</div>

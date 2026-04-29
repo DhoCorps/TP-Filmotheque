@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	data-th-replace="~{layouts/layout :: layout-filmotheque( 
+					titrePage=~{:: title},
+					contenuPage=~{:: main},
+					ressourcesSupp=~{:: #ressources-css})}">
+
+<head>
+<!-- Films comme titre de page -->
+<title data-th-text="#{view-participants.title}"></title>
+<!-- Ajout de CSS tp-table.css -->
+<th:block id="ressources-css">
+	<link rel="stylesheet" data-th-href="@{/css/tp-table.css}">
+</th:block>
+
+</head>
+<body>
+	<main>
+		<h1 data-th-text="#{view-participants.h1}"></h1>
+		<table>
+			<!-- build html table based on users -->
+			<thead>
+				<tr>
+					<th data-th-text="#{view-participants.th.nom}"></th>
+					<th data-th-text="#{view-participants.th.prenom}"></th>
+					<th data-th-text="Action"></th>
+				</tr>
+			</thead>
+			<tbody>
+				<tr data-th-each="participant : ${participants}">
+					<td data-th-text="${participant.nom}"></td>
+					<td data-th-text="${participant.prenom}"></td>
+					<td>
+						<a th:href="@{/participants/detail(id=${participant.id})}" data-th-text="#{view-participants.th.action.detail}"></a>
+					
+						<a data-th-if="(${membreEnSession.admin})"
+						   th:href="@{/participants/supprimer(id=*{participant.id})}" 
+						   class="btn-danger" 
+						   style="background-color: red; padding: 10px; color: white; text-decoration: none; border-radius: 5px; margin-left: 10px;"
+						   onclick="return confirm('Voulez-vous vraiment supprimer ce Participant ?');"
+						   data-th-text="#{frag-participant-form.supprimer}"></a>
+					
+					
+					</td>
+				</tr>
+			</tbody>
+		</table>
+	</main>
+
+</body>
+</html>

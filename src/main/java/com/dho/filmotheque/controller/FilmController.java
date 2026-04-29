@@ -84,24 +84,44 @@ public class FilmController {
             return "view-film-form";
         }
     }
+    
+    @GetMapping("/modifier")
+    public String afficherFormulaireModification(@RequestParam("id") long id, Model model) {
+        Film filmToEdit = filmService.consulterFilmParId(id);
+
+        if (filmToEdit != null) {
+            model.addAttribute("film", filmToEdit);
+            model.addAttribute("action", "/films/modifier"); 
+            // 🛠️ CORRECTION : Il manquait le titre pour ton fragment Thymeleaf !
+            model.addAttribute("titreForm", "Modifier le film"); 
+            
+            return "view-film-form"; 
+        } else {
+            return "redirect:/films"; 
+        }
+    }
 
     @PostMapping("/modifier")
     public String modifierFilm(@Valid @ModelAttribute("film") Film film, BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) {
+            // 🛠️ CORRECTION : On réinjecte le contexte en cas d'erreur de saisie
+            model.addAttribute("action", "/films/modifier");
+            model.addAttribute("titreForm", "Modifier le film");
             return "view-film-form";
         }
 
         try {
             filmService.modifierFilm(film);
-            // CORRECTION 404 : On redirige avec ?id= car le contrôleur utilise @RequestParam
             return "redirect:/films/detail?id=" + film.getId();
         } catch (BusinessException e) {
-            // Si l'unicité échoue (VALIDATION_FILM_UNIQUE), on revient au formulaire
             model.addAttribute("businessError", e.getMessage());
+            // 🛠️ CORRECTION : On réinjecte le contexte en cas d'erreur métier (ex: doublon)
+            model.addAttribute("action", "/films/modifier");
+            model.addAttribute("titreForm", "Modifier le film");
             return "view-film-form";
         }
     }
-
+    
     @GetMapping("/supprimer")
     public String supprimerFilm(@RequestParam("id") long id, @AuthenticationPrincipal UserDetails userDetails, Model model) {
         if (userDetails == null) return "redirect:/login";

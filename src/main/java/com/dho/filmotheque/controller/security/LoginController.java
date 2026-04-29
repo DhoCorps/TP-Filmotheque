@@ -32,7 +32,7 @@ public class LoginController {
             
             // 3. UTILISER LA MINUSCULE ICI
             // On appelle l'instance 'membreService', pas l'interface 'MembreService'
-            Membre membre = membreService.ConsulterMembreEmail(email);
+            Membre membre = membreService.consulterMembreEmail(email);
             
             model.addAttribute("membreEnSession", membre);
             System.out.println("Connexion réussie pour : " + email);

@@ -80,7 +80,7 @@ public class FilmServiceImpl implements FilmService {
 	 * @param film
 	 */
 	private void chargerGenreEtRealisateur1Film(Film f) {
-		Participant realisateur = participantDAO.read(f.getRealisateur().getId());
+		Participant realisateur = participantDAO.readParticipant(f.getRealisateur().getId());
 		f.setRealisateur(realisateur);
 		Genre genre = genreDAO.read(f.getGenre().getId());
 		f.setGenre(genre);
@@ -93,7 +93,7 @@ public class FilmServiceImpl implements FilmService {
 
 	@Override
 	public List<Participant> consulterParticipants() {
-		return participantDAO.findAll();
+		return participantDAO.findAllParticipants();
 	}
 
 	@Override
@@ -103,7 +103,7 @@ public class FilmServiceImpl implements FilmService {
 
 	@Override
 	public Participant consulterParticipantParId(long id) {
-		return participantDAO.read(id);
+		return participantDAO.readParticipant(id);
 	}
 
 	@Override
@@ -139,7 +139,12 @@ public class FilmServiceImpl implements FilmService {
 			// Récupération de la clef auto-généré pour le film
 			long idFilm = film.getId();
 			film.getActeurs().forEach(p -> {
-				participantDAO.createActeur(p.getId(), idFilm);
+				try {
+					participantDAO.createActeur(p.getId(), idFilm);
+				} catch (BusinessException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
 			});
 		} else {
 			throw be;
@@ -175,7 +180,12 @@ public class FilmServiceImpl implements FilmService {
 	        // 4. RECONSTRUCTION : On insère la nouvelle liste
 	        if (film.getActeurs() != null) {
 	            film.getActeurs().forEach(p -> {
-	                participantDAO.createActeur(p.getId(), idFilm);
+	                try {
+						participantDAO.createActeur(p.getId(), idFilm);
+					} catch (BusinessException e) {
+						// TODO Auto-generated catch block
+						e.printStackTrace();
+					}
 	            });
 	        }
 	    } else {
@@ -188,8 +198,8 @@ public class FilmServiceImpl implements FilmService {
 	}
 	
 	@Override
-	public String consulterTitreFilm(long id) {
-		return filmDAO.findTitre(id);
+	public Film consulterTitreFilm(long id) {
+		return filmDAO.read(id);
 	}
 
 	@Override
@@ -206,7 +216,7 @@ public class FilmServiceImpl implements FilmService {
 
 		if (isValid) {
 			try {
-				avisDAO.create(avis, idFilm);
+				avisDAO.createAvis(avis, idFilm);
 			} catch (DataAccessException e) {// Exception de la couche DAL
 				// Rollback automatique
 				be.add(BusinessCode.BLL_AVIS_CREER_ERREUR);
@@ -343,7 +353,7 @@ public class FilmServiceImpl implements FilmService {
 
 		// Valider que l'identifiant du Réalisateur existe en base
 		try {
-			Participant participantEnBase = participantDAO.read(participant.getId());
+			Participant participantEnBase = participantDAO.readParticipant(participant.getId());
 			if (participantEnBase == null) {
 				be.add(BusinessCode.VALIDATION_FILM_ACTEUR_ID_INCONNU);
 				return false;
@@ -371,7 +381,7 @@ public class FilmServiceImpl implements FilmService {
 			}else {
 				// Valider que l'identifiant de l'acteur existe en base
 				try {
-					Participant participantEnBase = participantDAO.read(participant.getId());
+					Participant participantEnBase = participantDAO.readParticipant(participant.getId());
 					if (participantEnBase == null) {
 						be.add(BusinessCode.VALIDATION_FILM_REALISATEUR_ID_INCONNU);
 						return false;
@@ -491,8 +501,8 @@ public class FilmServiceImpl implements FilmService {
 			return false;
 		}
 		try {
-			String titre = filmDAO.findTitre(idFilm);
-			if (titre == null) {
+			Film film = filmDAO.read(idFilm);
+			if (film.getTitre() == null) {
 				be.add(BusinessCode.VALIDATION_FILM_INCONNU);
 				return false;
 			}

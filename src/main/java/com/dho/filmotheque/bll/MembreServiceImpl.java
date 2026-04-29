@@ -57,9 +57,15 @@ public class MembreServiceImpl implements MembreService {
         return membreDAO.read(id);
     }
 
-    public Membre ConsulterMembreEmail(String email) {
+    public Membre consulterMembreEmail(String email) {
         return membreDAO.read(email);
     }
+    
+	@Override
+	public List<Membre> consulterMembres() {
+		// TODO Auto-generated method stub
+		return membreDAO.findall();
+	}
     
 
     @Override
@@ -175,10 +181,6 @@ public class MembreServiceImpl implements MembreService {
         return true;
     }
 
-	@Override
-	public List<Membre> consulterMembres() {
-		// TODO Auto-generated method stub
-		return membreDAO.findall();
-	}
+
 
 }

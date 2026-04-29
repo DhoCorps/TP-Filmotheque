@@ -16,7 +16,8 @@
 </head>
 <body>	<!--~{} -->		
 	<main>
-		<div data-th-replace="~{fragments/fragment-membre-form :: frag-membre-form(${titreForm}, ${action})}"></div>
+		<form data-th-replace="~{fragments/fragment-membre-form :: frag-membre-form(#{view-membre-form.h1}, '/membres/modifier/' + ${membreEnSession.id})}">  
+		</form>
 	</main>
 </body>
 </html>

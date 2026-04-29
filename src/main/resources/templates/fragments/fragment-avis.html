@@ -1,8 +1,18 @@
 <li xmlns:th="http://www.thymeleaf.org" data-th-fragment="frag-avis" >
 	<label for="tableComments" data-th-text="#{frag-avis.label}"></label>
 	<ul>
-		<li data-th-each="avis : ${film.avis}" 
-			data-th-text="${avis.commentaire + '['+avis.note+'] - ('+avis.membre.prenom+')'}">
+		<li data-th-each="avis : ${film.avis}">
+		
+			<span data-th-text="${avis.commentaire + '['+avis.note+'] - ('+avis.membre.prenom+')'}"></span>
+			
+			<a th:if="${(membreEnSession.id == avis.membre?.id || membreEnSession.admin) && avis.id > 0}"
+			   th:href="@{/avis/supprimer(idAvis=${avis.id}, idFilm=${film.id})}" 
+			   class="btn-danger" 
+			   style="background-color: red; padding: 10px; color: white; text-decoration: none; border-radius: 5px; margin-left: 10px;"
+			   onclick="return confirm('Voulez-vous vraiment supprimer cet avis ?');"
+			   data-th-text="#{frag-avis-form.supprimer}">
+			</a>
+		
 		</li>
 	</ul>
 </li>

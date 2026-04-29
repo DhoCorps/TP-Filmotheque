@@ -1,5 +1,5 @@
 <form xmlns:th="http://www.thymeleaf.org"
-	data-th-fragment="frag-film-form(titreForm, action)"  data-th-action="@{${action}}" method="post" data-th-object="${genre}">
+	data-th-fragment="frag-genre-form(titreForm, action)"  data-th-action="@{${action}}" method="post" data-th-object="${genre}">
 	
 	<h1 data-th-text="${titreForm}"></h1>
 	
@@ -13,28 +13,31 @@
 	<ul class="flex-outer">
 		<li>
 			<label for="titre" data-th-text="#{frag-genre-form.titre}"> </label> 
-			<input type="text" id="titre" th:disabled="${#strings.isEmpty(action)}" 
-					data-th-field="*{titre}" />
-			
-			   
-			   
+			<input type="text" id="titre" th:disabled="${!membreEnSession?.admin}" 
+					data-th-field="*{titre}" />		   
 		</li>
 
-		<li th:if="${membreEnSession?.admin}">
-			<button type="submit" th:if="${!#strings.isEmpty(action)}" 
+		<li th:if="${membreEnSession}">
+			<button type="submit"
+			   		th:formaction="@{/genres/creer}"      
+			        th:if="${membreEnSession != null and membreEnSession.admin and genre.id < 1}"
 			        data-th-text="#{frag-genre-form.enregistrer}"></button>
-			
-			<a th:if="${#strings.isEmpty(action)}" 
-			   th:href="@{/genres/detail(id=${genre.id})}" 
-			   class="btn-action" style="background-color: orange; padding: 10px; color: white; text-decoration: none; border-radius: 5px;"
-			   data-th-text="#{frag-genre-form.modifier}"></a>
+		
+			<button type="submit" 
+			   th:if="${membreEnSession != null and membreEnSession.admin and genre.id > 0}" 
+			   th:formaction="@{/genres/modifier(id=${genre.id})}"
+			   class="btn-action" 
+			   style="background-color: orange; padding: 10px; color: white; text-decoration: none; border-radius: 5px;"
+			   data-th-text="#{frag-genre-form.modifier}">
+			</button>
 
-			<a th:href="@{/genres/supprimer(id=*{id})}" 
-			   data-th-if="${action == '/genres/modifier'}"
+			<a th:if="${membreEnSession != null and membreEnSession.admin and genre.id > 0}"
+			   th:href="@{/genres/supprimer(id=*{id})}" 
 			   class="btn-danger" 
 			   style="background-color: red; padding: 10px; color: white; text-decoration: none; border-radius: 5px; margin-left: 10px;"
-			   onclick="return confirm('Voulez-vous vraiment supprimer ce genre ?');"
-			   data-th-text="#{frag-genre-form.supprimer}"></a>
+			   onclick="return confirm('Voulez-vous vraiment supprimer cet avis ?');"
+			   data-th-text="#{frag-genre-form.supprimer}">
+			</a>
 		</li>
 	</ul>
 </form>

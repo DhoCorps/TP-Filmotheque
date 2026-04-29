@@ -13,7 +13,7 @@ public interface FilmService {
 
 	Film consulterFilmParId(long id);
 
-	String consulterTitreFilm(long id);
+	Film consulterTitreFilm(long id);
 	
 	List<Genre> consulterGenres();
 

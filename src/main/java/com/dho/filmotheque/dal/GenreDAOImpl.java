@@ -16,7 +16,7 @@ public class GenreDAOImpl implements GenreDAO {
 	private static final String FIND_GENRE_BY_ID = "SELECT id, titre FROM genre WHERE id = :id";
 	private static final String FIND_GENRE_BY_TITRE = "SELECT id, titre FROM genre WHERE titre = : titre";
 	private static final String FIND_ALL_GENRE = "SELECT id, titre FROM genre ORDER BY titre ASC";
-	private static final String CREATE_GENRE = "INSERT INTO  genre(titre) VALUES (:titre)";
+	private static final String CREATE_GENRE = "INSERT INTO  genre (titre) VALUES (:titre)";
 	private static final String UPDATE_GENRE = "UPDATE GENRE SET titre = :titre WHERE id = :id";
 	private static final String DELETE_GENRE = "DELETE FROM genre WHERE id = :id";
 	
@@ -34,10 +34,11 @@ public class GenreDAOImpl implements GenreDAO {
 	}
 	
 	@Override
-	public void update(long id, String titre) {
+	public void update(Genre genre) {
+		
 		MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-		namedParameters.addValue("id", id);		
-		namedParameters.addValue("titre", titre);
+		namedParameters.addValue("id", genre.getId());		
+		namedParameters.addValue("titre", genre.getTitre());
 		
 		jdbcTemplate.update(UPDATE_GENRE, namedParameters);
 	}

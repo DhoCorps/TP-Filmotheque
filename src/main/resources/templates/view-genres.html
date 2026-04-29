@@ -29,7 +29,7 @@
 				<tr data-th-each="genre : ${genres}">
 					<td data-th-text="${genre.titre}"></td>
 					<td th:if="${membreEnSession.admin}">
-						<a th:href="@{/genres/modifier(id=${genre.id})}"
+						<a th:href="@{/genres/detail(id=${genre.id})}"
 			  			class="btn-action"
 			   			data-th-text="#{frag-genre-form.modifier}"></a>
 			   			

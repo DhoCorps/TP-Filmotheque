@@ -20,7 +20,7 @@ public class GlobalControllerAdvice {
     public Membre injecterMembre(Principal principal) {
         if (principal != null) {
             // Si quelqu'un est connecté, on récupère son profil complet (avec son rôle admin)
-            return membreService.ConsulterMembreEmail(principal.getName());
+            return membreService.consulterMembreEmail(principal.getName());
         }
         return null;
     }

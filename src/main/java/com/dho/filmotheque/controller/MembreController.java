@@ -1,5 +1,7 @@
 package com.dho.filmotheque.controller;
 
+import java.util.List;
+
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
@@ -10,17 +12,17 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.bind.annotation.SessionAttributes;
 
 import com.dho.filmotheque.bll.MembreService;
 import com.dho.filmotheque.bo.Membre;
-import com.dho.filmotheque.exceptions.BusinessException; // Décommenté : indispensable pour nos catch !
+import com.dho.filmotheque.exceptions.BusinessException; 
 
 import jakarta.validation.Valid;
 
 @Controller
-@RequestMapping("/membre")
-// Injection de la liste des attributs en session
+@RequestMapping("/membres")
 @SessionAttributes({ "genresEnSession", "membreEnSession", "participantsEnSession" })
 public class MembreController {
 
@@ -34,20 +36,86 @@ public class MembreController {
     // 1. LECTURE (READ)
     // ==========================================
     
+    @GetMapping // (Ou @GetMapping("/") selon la configuration de ton contrôleur)
+    public String afficherListeMembres(Model model, 
+                                       @SessionAttribute(name = "membreEnSession", required = false) Membre membreEnSession) {
+        
+        // 🛡️ SÉCURITÉ 1 : Vérification de l'authentification
+        if (membreEnSession == null) {
+            System.out.println("[WARN] Tentative d'accès non authentifié à la liste des membres.");
+            return "redirect:/login"; // Redirection vers la connexion
+        }
+
+        // 🛡️ SÉCURITÉ 2 : Contrôle d'accès (Seul un ADMIN peut voir tous les membres)
+        // (Enlève cette condition si tous les membres connectés ont le droit de voir la liste)
+        if (!membreEnSession.isAdmin()) {
+            System.out.println("[ERROR] 🚫 ALERTE SÉCURITÉ : Le membre ID=" + membreEnSession.getId() + " a tenté d'accéder à la liste globale des membres.");
+            
+            // On le redirige vers SA page de détail avec un message d'erreur
+            model.addAttribute("globalError", "Accès refusé : Seuls les administrateurs peuvent voir cette liste.");
+            return "redirect:/membres/detail?id=" + membreEnSession.getId();
+        }
+
+        // Si on arrive ici, l'utilisateur est connecté ET c'est un administrateur.
+        System.out.println("[INFO] Affichage de la liste des membres pour l'Admin ID=" + membreEnSession.getId());
+        
+        // On récupère la liste complète depuis la couche BLL
+        List<Membre> listeMembres = membreService.consulterMembres(); // Assure-toi que cette méthode existe dans ton MembreService
+        
+        // On injecte la liste dans le modèle pour Thymeleaf
+        model.addAttribute("membres", listeMembres);
+        
+        // On renvoie la vue correspondante (assure-toi d'avoir un fichier view-membres.html)
+        return "view-membres"; 
+    }
+    
+    
     @GetMapping("/detail")
-    public String afficherUnMembre(@RequestParam(name = "email", required = true) String email, Model model) {
-        if (email != null) {
-            Membre membre = membreService.ConsulterMembreEmail(email);
-            if (membre != null) {
-                model.addAttribute("membre", membre);
-                return "view-membre-detail"; // Idéalement, une vue dédiée aux détails, pas le formulaire
+    public String afficherUnMembre(@RequestParam(name = "id", required = true) long id, 
+                                 Model model,
+                                 // Injection du membre connecté via la session
+                                 @SessionAttribute(name = "membreEnSession", required = false) Membre membreEnSession) {
+        
+        // 🛡️ SÉCURITÉ : Vérification de l'authentification
+        if (membreEnSession == null) {
+            // Remplacement du logger par println pour débogage
+            System.out.println("[WARN] Tentative d'accès non authentifié au détail membre ID=" + id);
+            return "redirect:/login"; // Obliger à se connecter
+        }
+
+        // 🛡️ SÉCURITÉ : Contrôle d'accès (Ownership)
+        // On vérifie que le membre connecté essaie de voir SON PROPRE profil
+        // Sauf si ADMIN (logique optionnelle non incluse ici)
+        if (membreEnSession.getId() != id) {
+            System.out.println("[ERROR] 🚫 ALERTE SÉCURITÉ : Le membre ID=" + membreEnSession.getId() + " tente de visualiser le profil ID=" + id);
+            // On le redirige vers SA page de détail avec un message d'erreur
+            model.addAttribute("globalError", "Vous n'êtes pas autorisé à consulter ce profil.");
+            return "redirect:/membres/detail?id=" + membreEnSession.getId();
+        }
+
+        // Si on arrive ici, l'utilisateur est authentifié ET autorisé à voir CET ID.
+        if (id > 0) {
+            Membre membreToDisplay = membreService.consulterMembreId(id);
+            if (membreToDisplay != null) {
+                // Tout est en règle : authentifié, autorisé, membre trouvé.
+                model.addAttribute("membre", membreToDisplay);
+                System.out.println("[INFO] Affichage du détail pour le membre ID=" + id);
+                return "view-membre-detail"; 
             } else {
-                System.out.println("Membre inconnu !!");
+                // Membre introuvable en base (erreur potentielle de l'appli)
+                System.out.println("[ERROR] Membre ID=" + id + " introuvable en base de données.");
+                // Note: Ce message ne sera pas visible car on redirige vers l'accueil.
+                model.addAttribute("globalError", "Ce membre n'existe pas ou a été supprimé.");
             }
         } else {
-            System.out.println("Email inconnu");
+            // ID invalide (<1)
+            System.out.println("[WARN] Requête pour un ID de membre invalide : " + id);
+            model.addAttribute("globalError", "L'identifiant du membre est invalide.");
         }
-        return "redirect:/";
+        
+        // Si erreur logistique (ID invalide ou membre null) après les checks de sécurité réussis
+        // On peut rediriger vers l'accueil ou la liste.
+        return "redirect:/"; // Idéalement une page 404 dédiée.
     }
 
     // ==========================================
@@ -104,7 +172,7 @@ public class MembreController {
         try {
             // Le "Sniper Update" en action !
             membreService.majMembre(membre.getId(), membre.getNom(), membre.getPrenom());
-            return "redirect:/membre/detail?email=" + membre.getEmail();
+            return "redirect:/membres/detail?email=" + membre.getEmail();
         } catch (BusinessException e) {
             model.addAttribute("businessError", e.getMessage());
             return "view-membre-form";

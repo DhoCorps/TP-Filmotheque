@@ -53,8 +53,16 @@ public enum BusinessCode {
 	VALIDATION_MEMBRE_NULL("validation.membre.null"),
 	VALIDATION_MEMBRE_NOM_INVALIDE("validation.membre.nom.invalide"),
 	VALIDATION_MEMBRE_PRENOM_INVALIDE("validation.membre.prenom.nom.invalide"),
-	VALIDATION_MEMBRE_EMAIL_INVALIDE("validation.membre.email.invalide");
+	VALIDATION_MEMBRE_EMAIL_INVALIDE("validation.membre.email.invalide"),
 	
+	// --- ERREUR PARTICIPANT ---
+	
+	VALIDATION_PARTICIPANT_NULL("validation.participant.null"),
+	VALIDATION_PARTICIPANT_EXIST("validation.participant.exist"),
+	VALIDATION_PARTICIPANT_NOM_INVALIDE("validation.participant.nom.invalide"),
+	VALIDATION_PARTICIPANT_PRENOM_INVALIDE("validation.participant.prenom.invalide");
+
+
 	private final String messageKey;
 
 	/**

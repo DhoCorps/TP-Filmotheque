@@ -6,9 +6,17 @@ import com.dho.filmotheque.bo.Avis;
 
 public interface AvisDAO {
 
-	void create(Avis avis, long idFilm);
+	void createAvis(Avis avis, long idFilm);
+	
+	void updateAvis(Avis avis);
 	
 	List<Avis> findAvisByFilm(long idFilm);
+	
+	List<Avis> findAvisByMembre(long idMembre);
+	
+	Avis findAvisById(long idAvis);
 
+	void deleteAvis(long idAvis);
+	
 	int countAvis(long idFilm, long idMembre);
 }

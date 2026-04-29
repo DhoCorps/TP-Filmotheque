@@ -132,7 +132,9 @@ public class FilmDAOImpl implements FilmDAO {
         }
     }
 
-    // Méthodes dépréciées ou simplifiées par read(String)
-    @Override @Deprecated public String findTitre(long id) { return null; }
-    @Override @Deprecated public boolean findTitre(String titre) { return read(titre) != null; }
+	@Override
+	public boolean findTitre(String titre) {
+		// TODO Auto-generated method stub
+		return false;
+	}
 }

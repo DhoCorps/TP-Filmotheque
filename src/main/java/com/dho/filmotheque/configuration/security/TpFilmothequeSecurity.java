@@ -50,8 +50,8 @@ public class TpFilmothequeSecurity {
 			        
 			        // 3. LA SOLUTION : On libère tout ce qui commence par /membre/
 			        // Le double astérisque ** permet de couvrir /membre/creer, /membre/creer/ etc.
-			        .requestMatchers("/membre/**").permitAll() 
-			        
+			        .requestMatchers("/membres/detail/**").permitAll()
+			        .requestMatchers("/membres/avis/**").permitAll()
 			        .requestMatchers(HttpMethod.POST, "/films/modifier/**").hasRole("ADMIN")
 			        .requestMatchers(HttpMethod.POST, "/films/supprimer/**").hasRole("ADMIN")
 			        

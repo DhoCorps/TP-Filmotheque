@@ -16,18 +16,28 @@
 		<ul>
 			<li>Bienvenue, <span sec:authentication="name">Invité</span> !</li>
 			<li><a href="/films" data-th-text="#{frag-entete.a.films}"></a></li>
+			<li><a href="/genres" data-th-text="#{frag-entete.a.genres}"></a></li>
+			<li><a href="/participants" data-th-text="#{frag-entete.a.participants}"></a></li>
 			<!-- Le lien n'est visible que si un membre est présent -->
 			<!-- ET que le membre est un administrateur -->
 			
 			<li data-th-if="${#authorization.expression('hasRole(''ADMIN'')')}">
+				<a href="/membres" data-th-text="#{frag-entete.a.membres}"></a>
 				<a href="/films/creer" data-th-text="#{frag-entete.a.films.creer}"></a>
 				<a href="/genres/creer" data-th-text="#{frag-entete.a.genre.creer}"></a>
+				<a href="/participants/creer" data-th-text="#{frag-entete.a.participant.creer}"></a>
 			</li>
 			
 			<li sec:authorize="isAuthenticated()">
-			    <a data-th-href="@{/membres/detail(id=${membreEnSession.id})}" data-th-text="#{frag-entete.membre.profil}"></a>			    
+				<a th:if="${membreEnSession != null}" 
+   				th:href="@{/membres/detail(id=${membreEnSession.id})}"
+   				data-th-text="#{frag-entete.membre.profil}"></a>
 			    <a data-th-href="@{/logout}" data-th-text="#{frag-entete.a.deconnexion}"></a>
-			</li>	
+			</li>
+			<li sec:authorize="!isAuthenticated()">
+			    <a data-th-href="@{/login}" data-th-text="#{frag-entete.a.connexion}"></a>
+			</li>
+				
 			
 	</ul>
 	</nav>

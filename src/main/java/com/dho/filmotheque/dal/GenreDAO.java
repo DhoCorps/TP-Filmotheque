@@ -12,7 +12,7 @@ public interface GenreDAO {
 	
 	Genre read(String titre);
 	
-	void update(long id, String titre);
+	void update(Genre genre);
 	
 	void delete(long id);
 	

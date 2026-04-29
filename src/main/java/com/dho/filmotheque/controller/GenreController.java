@@ -103,17 +103,37 @@ public class GenreController {
         }
     }
 
+    
+    @GetMapping("/modifier")
+    public String afficherFormulaireModification(@RequestParam("id") long id, Model model) {
+        // On demande au service de trouver le genre correspondant à l'ID
+        Genre genreToEdit = genreService.consulterGenreParId(id);
+
+        if (genreToEdit != null) {
+            // On injecte le genre dans le modèle pour que Thymeleaf pré-remplisse les cases
+            model.addAttribute("genre", genreToEdit);
+            
+            return "view-genre-form"; // On affiche le HTML
+        } else {
+            // Sécurité : si on bidouille l'URL avec un faux ID, on le renvoie à l'accueil
+            return "redirect:/genres"; 
+        }
+    }
+    
     @PostMapping("/modifier")
     public String modifierGenre(@Valid @ModelAttribute("genre") Genre genre, BindingResult bindingResult, Model model) {
+        
         if (bindingResult.hasErrors()) {
             return "view-genre-form";
         }
 
         try {
-            genreService.modifierGenre(genre);
-            return "redirect:/genres/detail?id=" + genre.getId();
+            genreService.modifierGenre(genre); // Ton service reprend l'objet entier
+            return "redirect:/genres";
         } catch (BusinessException e) {
-            model.addAttribute("businessError", e.getMessage());
+            e.getClefsExternalisations().forEach(cle -> {
+                bindingResult.reject(cle);
+            });
             return "view-genre-form";
         }
     }

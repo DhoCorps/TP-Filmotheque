@@ -35,7 +35,7 @@ public class GenreServiceImpl implements GenreService {
 	
 	@Override
 	public void modifierGenre(Genre genre) throws BusinessException{
-		genreDAO.update(genre.getId(), genre.getTitre());
+		genreDAO.update(genre);
 	}
 	
 	@Override

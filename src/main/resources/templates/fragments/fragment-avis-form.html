@@ -1,0 +1,52 @@
+<form xmlns:th="http://www.thymeleaf.org"
+      data-th-fragment="frag-avis-form(titreForm, action)"   
+      method="post" 
+      data-th-object="${avis}"> 
+	
+	<h1 data-th-text="${titreForm}"></h1>
+	
+	<input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+	<input type="hidden" name="idFilm" th:if="${film != null}" th:value="${film.id}" />
+	
+	<div data-th-if="${#fields.hasGlobalErrors()}">
+		<p class="cards" style="color: red; font-weight: bold;" 
+		   data-th-each="err : ${#fields.globalErrors()}" 
+		   data-th-text="${err}">
+		</p>
+	</div>
+
+	<ul class="flex-outer">
+		<li>
+			<label for="inputNote" data-th-text="#{view-avis-form.note}"></label> 
+			<input type="number" min="0" max="5" id="inputNote" data-th-field="*{note}" required />
+			<span style="color: red;" data-th-if="${#fields.hasErrors('note')}" data-th-errors="*{note}"></span>
+		</li>
+		<li>
+			<label for="inputCommentaire" data-th-text="#{view-avis-form.commentaire}"></label> 
+			<textarea id="inputCommentaire" data-th-field="*{commentaire}"></textarea>
+			<span style="color: red;" data-th-if="${#fields.hasErrors('commentaire')}" data-th-errors="*{commentaire}"></span>
+		</li>
+		
+		<li th:if="${membreEnSession}">
+			<button type="submit"
+			   		th:formaction="@{/avis/creer(idFilm=${film.id})}"      
+			        th:if="${membreEnSession.id == avis.membre?.id || membreEnSession.admin}" 
+			        data-th-text="#{frag-avis-form.enregistrer}"></button>
+		
+			<a th:if="${(membreEnSession.id == avis.membre?.id || membreEnSession.admin) && avis.id > 0}" 
+			   th:href="@{/avis/modifier(id=${avis.id})}" 
+			   class="btn-action" 
+			   style="background-color: orange; padding: 10px; color: white; text-decoration: none; border-radius: 5px;"
+			   data-th-text="#{frag-avis-form.modifier}">
+			</a>
+
+			<a th:if="${(membreEnSession.id == avis.membre?.id || membreEnSession.admin) && avis.id > 0}"
+			   th:href="@{/avis/supprimer(id=*{id})}" 
+			   class="btn-danger" 
+			   style="background-color: red; padding: 10px; color: white; text-decoration: none; border-radius: 5px; margin-left: 10px;"
+			   onclick="return confirm('Voulez-vous vraiment supprimer cet avis ?');"
+			   data-th-text="#{frag-avis-form.supprimer}">
+			</a>
+		</li>
+	</ul>
+</form>

@@ -38,8 +38,15 @@
 					<td>
 						<a th:href="@{/films/detail(id=${film.id})}" data-th-text="#{view-films.th.actions.detail}"></a>
 					
-							<a data-th-href="@{/avis/creer(idFilm=${film.id})}" data-th-text="#{view-films.th.actions.avis}"></a>
-						
+						<a data-th-href="@{/avis/creer(idFilm=${film.id})}" data-th-text="#{view-films.th.actions.avis}"></a>
+							
+						<a th:if="*{film.id != null && film.id > 0 && membreEnSession.isAdmin}"
+						   th:href="@{/films/supprimer(id=*{id})}" 
+						   class="btn-danger" 
+						   style="background-color: red; padding: 10px; color: white; text-decoration: none; border-radius: 5px; margin-left: 10px;"
+						   onclick="return confirm('Voulez-vous vraiment supprimer ce film ?');"
+						   data-th-text="#{frag-film-form.supprimer}">
+						</a>
 					</td>
 				</tr>
 			</tbody>

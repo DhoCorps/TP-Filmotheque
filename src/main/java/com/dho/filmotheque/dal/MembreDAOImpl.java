@@ -22,7 +22,7 @@ public class MembreDAOImpl implements MembreDAO {
 	// 2. On n'oublie pas de récupérer le mot de passe pour que la sécurité fonctionne !
 	private static final String FIND_MEMBRE_BY_ID = "SELECT id, email, nom, prenom, admin, password FROM membre WHERE id = :id";
 	private static final String FIND_MEMBRE_BY_EMAIL ="SELECT id, email, nom, prenom, admin, password FROM membre WHERE email = :email";
-	private static final String FIND_ALL_MEMBRE = "SELECT id, titre FROM membre";
+	private static final String FIND_ALL_MEMBRE = "SELECT id, nom, prenom, email, admin FROM membre";
 	private static final String UPDATE_MEMBRE = "UPDATE MEMBRE SET nom = :nom, prenom = :prenom where id= :id";
 	private static final String UPDATE_MEMBRE_EMAIL = "UPDATE MEMBRE SET email = :email where id= :id";
 	private static final String UPDATE_MEMBRE_PASSWORD = "UPDATE MEMBRE SET password = :password where id= :id";
@@ -72,7 +72,7 @@ public class MembreDAOImpl implements MembreDAO {
 	
 	@Override
 	public List<Membre> findall(){
-		return jdbcTemplate.query(FIND_ALL_MEMBRE, new MembreRowMapper());
+		return jdbcTemplate.query(FIND_ALL_MEMBRE, new MembreRowMapperLight());
 	}
 	
 	@Override
@@ -127,6 +127,21 @@ public class MembreDAOImpl implements MembreDAO {
 		    m.setAdmin(rs.getBoolean("admin"));
 		    // CRUCIAL :
 		    m.setPassword(rs.getString("password")); 
+		    return m;
+		}
+	}
+	
+	class MembreRowMapperLight implements RowMapper<Membre> {
+		
+		@Override
+		public Membre mapRow(ResultSet rs, int rowNum) throws SQLException {
+		    Membre m = new Membre();
+		    m.setId(rs.getLong("id"));
+		    m.setEmail(rs.getString("email"));
+		    m.setNom(rs.getString("nom"));
+		    m.setPrenom(rs.getString("prenom"));
+		    m.setAdmin(rs.getBoolean("admin"));
+		    // CRUCIAL :
 		    return m;
 		}
 	}
